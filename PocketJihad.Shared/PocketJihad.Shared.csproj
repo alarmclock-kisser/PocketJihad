@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Ressources\9 books\abudawud.json" />
+    <None Remove="Ressources\9 books\ahmed.json" />
+    <None Remove="Ressources\9 books\bukhari.json" />
+    <None Remove="Ressources\9 books\darimi.json" />
+    <None Remove="Ressources\9 books\ibnmajah.json" />
+    <None Remove="Ressources\9 books\malik.json" />
+    <None Remove="Ressources\9 books\muslim.json" />
+    <None Remove="Ressources\9 books\nasai.json" />
+    <None Remove="Ressources\9 books\tirmidhi.json" />
+    <None Remove="Ressources\forties\nawawi40.json" />
+    <None Remove="Ressources\forties\qudsi40.json" />
+    <None Remove="Ressources\forties\shahwaliullah40.json" />
+    <None Remove="Ressources\other books\aladab_almufrad.json" />
+    <None Remove="Ressources\other books\bulugh_almaram.json" />
+    <None Remove="Ressources\other books\mishkat_almasabih.json" />
+    <None Remove="Ressources\other books\riyad_assalihin.json" />
+    <None Remove="Ressources\other books\shamail_muhammadiyah.json" />
+    <None Remove="Ressources\quran_en.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Ressources\9 books\abudawud.json" />
+    <EmbeddedResource Include="Ressources\9 books\ahmed.json" />
+    <EmbeddedResource Include="Ressources\9 books\bukhari.json" />
+    <EmbeddedResource Include="Ressources\9 books\darimi.json" />
+    <EmbeddedResource Include="Ressources\9 books\ibnmajah.json" />
+    <EmbeddedResource Include="Ressources\9 books\malik.json" />
+    <EmbeddedResource Include="Ressources\9 books\muslim.json" />
+    <EmbeddedResource Include="Ressources\9 books\nasai.json" />
+    <EmbeddedResource Include="Ressources\9 books\tirmidhi.json" />
+    <EmbeddedResource Include="Ressources\forties\nawawi40.json" />
+    <EmbeddedResource Include="Ressources\forties\qudsi40.json" />
+    <EmbeddedResource Include="Ressources\forties\shahwaliullah40.json" />
+    <EmbeddedResource Include="Ressources\other books\aladab_almufrad.json" />
+    <EmbeddedResource Include="Ressources\other books\bulugh_almaram.json" />
+    <EmbeddedResource Include="Ressources\other books\mishkat_almasabih.json" />
+    <EmbeddedResource Include="Ressources\other books\riyad_assalihin.json" />
+    <EmbeddedResource Include="Ressources\other books\shamail_muhammadiyah.json" />
+    <EmbeddedResource Include="Ressources\quran_en.json" />
+  </ItemGroup>
+
+</Project>

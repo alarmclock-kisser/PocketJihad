@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PocketJihad.Cli/PocketJihad.Cli.csproj" />
+  <Project Path="PocketJihad.Runtime/PocketJihad.Runtime.csproj" Id="7cdfd827-9ef7-4bd2-b89f-01cd9014f7a6" />
+  <Project Path="PocketJihad.Shared/PocketJihad.Shared.csproj" />
+</Solution>
