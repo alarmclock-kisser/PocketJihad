@@ -1,11 +1,10 @@
 ﻿// File: ModelInfo.cs
 using System;
-using System.IO;
 
 namespace PocketJihad.Shared
 {
     /// <summary>
-    /// Immutable Modell‑Metadaten, gebaut aus dem Ergebnis der Llama‑Engine.
+    /// Immutable Model‑Meta‑Daten.  Nur Daten, keine Logik mehr.
     /// </summary>
     public sealed record ModelInfo(
         string Name,
@@ -17,7 +16,6 @@ namespace PocketJihad.Shared
         bool IsOmni,
         bool IsTernaryQuantized)
     {
-        /// <summary>Ein hübscher Anzeigename (wie im alten Code).</summary>
         public string DisplayName
         {
             get

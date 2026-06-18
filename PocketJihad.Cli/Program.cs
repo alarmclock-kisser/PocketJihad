@@ -1,23 +1,34 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿// File: Program.cs
+using Microsoft.Extensions.Logging;
 using PocketJihad.Runtime;
-using PocketJihad.Shared;
 
 namespace PocketJihad.Cli
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
-            // Read configuration from appsettings.json
-            AppSettings configuration = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                .Build()
-                .Get<AppSettings>() ?? new AppSettings();
+            // -----------------------------------------------------------------
+            // 1️⃣ LoggerFactory (ohne extra‑Package – einfach ohne Console)
+            // -----------------------------------------------------------------
+            var loggerFactory = LoggerFactory.Create(builder => { });
+            var logger = loggerFactory.CreateLogger<LlamaService>();
 
-            // Create LlamaService
-            var llama = new LlamaService(configuration);
+            // -----------------------------------------------------------------
+            // 2️⃣ Service benutzen – kein DI‑Setup nötig, die Instanz ist
+            //    bereits self‑contained.
+            // -----------------------------------------------------------------
+            var service = new LlamaService(logger);
 
-            
+            var models = service.GetAllModels();
+
+            foreach (var m in models)
+            {
+                // Wir drucken einfach den hübschen Namen; kein extra logging nötig
+                Console.WriteLine($"Found: {m.DisplayName}");
+            }
+
+            await Task.CompletedTask; // nur, damit Main als async ausgeführt wird
         }
     }
 }

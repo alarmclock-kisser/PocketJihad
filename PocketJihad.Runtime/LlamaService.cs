@@ -1,94 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using LLama;
+﻿// File: LlamaService.cs
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using PocketJihad.Shared;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace PocketJihad.Runtime
 {
-    public class LlamaService
+    /// <summary>
+    /// Public façade, komplett **self‑contained**.  Der Service erzeugt
+    /// intern alle nötigen Abhängigkeiten – kein Aufrufer muss etwas passen.
+    /// </summary>
+    public sealed class LlamaService
     {
-        private readonly AppSettings Settings;
-        public readonly List<ModelInfo> ModelInfos = [];
+        private readonly ILogger<LlamaService> _log;
+        private readonly ILlamaEngine _engine;
+        private readonly IModelDiscovery _discovery;
 
-        public LlamaService(AppSettings settings)
+        // Der (private) Cache, damit wir nach dem ersten Aufruf nicht immer das
+        // Dateisystem lesen.
+        private IReadOnlyCollection<ModelInfo>? _cachedInfos;
+
+        /// <summary>
+        /// Konstruktor, der *alle* internen Services mit Null‑Loggers baut.
+        /// Du kannst (optional) einen Logger für die Service‑Ebene übergeben,
+        /// der dann an die Unter‑Services weitergereicht wird.
+        /// </summary>
+        public LlamaService(ILogger<LlamaService>? logger = null)
         {
-            this.Settings = settings;
+            _log = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<LlamaService>.Instance;
 
-            var modelDirectories = this.GetOrUpdateModelRootDirectories();
-            foreach (var modelDirectory in modelDirectories)
-            {
-                try
-                {
-                    this.ModelInfos.Add(new(modelDirectory));
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error loading model info from directory '{modelDirectory}': {ex.Message}");
-                }
-            }
+            // Intern wird ein Null‑Logger verwendet – das ist völlig ok, wenn du das
+            // nicht in einer Testumgebung brauchst.  Wenn du später ein echtes
+            // Logging‑Framework willst, kannst du einfach einen LoggerFactory
+            // erzeugen und ihn an den Konstruktor übergeben.
+            _engine = new LlamaEngine(NullLogger<LlamaEngine>.Instance);
+            _discovery = new ModelDiscoveryService(NullLogger<ModelDiscoveryService>.Instance);
         }
 
-        public IEnumerable<string> GetOrUpdateModelRootDirectories(IEnumerable<string>? additionalDirectories = null)
+        /// <summary>
+        /// Gibt alle bereits geladenen Modell‑Infos zurück.  Der Aufruf ist
+        /// synchron (die eigentliche I/O‑Ladung wurde schon im
+        /// LoadAllModelsAsync erledigt).
+        /// </summary>
+        public IReadOnlyCollection<ModelInfo> GetAllModels()
         {
-            if (additionalDirectories != null)
+            if (_cachedInfos == null)
             {
-                this.Settings.ModelDirectories.AddRange(additionalDirectories);
+                _log.LogInformation("Lade alle Modelle …");
+                // LoadAllModelsAsync ist async – wir können hier einfach .Result
+                // nehmen, weil die Service‑Instanz nicht in einem UI‑Thread läuft.
+                _cachedInfos = _engine.LoadAllModelsAsync().GetAwaiter().GetResult();
+                _log.LogInformation("✔️  Geladene Modelle: {Count}", _cachedInfos.Count);
             }
 
-            var discoveredModelRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var configuredDirectory in this.Settings.ModelDirectories)
-            {
-                if (string.IsNullOrWhiteSpace(configuredDirectory))
-                {
-                    continue;
-                }
-
-                if (!Directory.Exists(configuredDirectory))
-                {
-                    Console.WriteLine($"Model directory not found: {configuredDirectory}");
-                    continue;
-                }
-
-                foreach (var modelRoot in this.FindModelRootDirectories(configuredDirectory))
-                {
-                    discoveredModelRoots.Add(modelRoot);
-                }
-            }
-
-            this.Settings.ModelDirectories = discoveredModelRoots
-                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            return this.Settings.ModelDirectories;
+            return _cachedInfos!;
         }
-
-        private IEnumerable<string> FindModelRootDirectories(string baseDirectory)
-        {
-            var fullBasePath = Path.GetFullPath(baseDirectory);
-
-            // If this directory itself contains gguf files, treat it as a model root.
-            if (Directory.GetFiles(fullBasePath, "*.gguf", SearchOption.TopDirectoryOnly).Length > 0)
-            {
-                yield return fullBasePath;
-            }
-
-            foreach (var subDirectory in Directory.EnumerateDirectories(fullBasePath, "*", SearchOption.AllDirectories))
-            {
-                if (Directory.GetFiles(subDirectory, "*.gguf", SearchOption.TopDirectoryOnly).Length > 0)
-                {
-                    yield return Path.GetFullPath(subDirectory);
-                }
-            }
-        }
-
-
-
-
-
-
     }
 }

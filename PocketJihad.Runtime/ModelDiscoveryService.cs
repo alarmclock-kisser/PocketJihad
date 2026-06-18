@@ -9,23 +9,13 @@ using Microsoft.Extensions.Logging;
 
 namespace PocketJihad.Runtime
 {
-    /// <summary>
-    /// Einfache, selbst‑contained Implementierung. 
-    /// Keine externen Parameter – liest die Konfiguration aus `AppSettings.ModelDirectories`.
-    /// </summary>
     internal sealed class ModelDiscoveryService : IModelDiscovery
     {
         private readonly ILogger<ModelDiscoveryService> _log;
 
-        // ----------------------------------------------------------------------
-        // Der Service braucht *keine* externe Abhängigkeit – er kann im Ctor
-        // einfach mit einem Null‑Logger oder dem realen Logging‑Framework gebaut werden.
-        // ----------------------------------------------------------------------
-        public ModelDiscoveryService()
-            : this(null) { }
-
-        public ModelDiscoveryService(ILogger<ModelDiscoveryService>? logger)
+        public ModelDiscoveryService(ILogger<ModelDiscoveryService>? logger = null)
         {
+            // Falls kein Logger übergeben wird, benutzen wir den Null‑Logger.
             _log = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<ModelDiscoveryService>.Instance;
         }
 
@@ -33,12 +23,9 @@ namespace PocketJihad.Runtime
             IEnumerable<string>? additionalDirectories = null,
             CancellationToken ct = default)
         {
-            // -------------------------------------------------------------
-            // 1️⃣  Konfiguration einlesen (hier als statisches Beispiel)
-            // -------------------------------------------------------------
+            // ---- 1️⃣ Konfiguration (wie aus der ursprünglichen appsettings.json) ----
             var modelDirs = new List<string>
             {
-                // Dies ist exakt das, was du im Original-AppSettings.json hast:
                 @"D:\Models\GGUF\Others"
             };
 
@@ -55,19 +42,17 @@ namespace PocketJihad.Runtime
                     continue;
                 }
 
-                var subDirs = Directory.EnumerateDirectories(Path.GetFullPath(dir)!, "*", SearchOption.AllDirectories);
-
-                foreach (var sub in subDirs)
+                foreach (var sub in Directory.EnumerateDirectories(Path.GetFullPath(dir)!, "*", SearchOption.AllDirectories))
                 {
                     if (Directory.GetFiles(sub, "*.gguf", SearchOption.TopDirectoryOnly).Any())
+                    {
                         roots.Add(sub);
+                    }
                 }
             }
 
-            // Sortiert, aber unveränderlich zurückgeben
-            return await Task.FromResult(roots
-                .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
-                .ToArray());
+            return await Task.FromResult(
+                roots.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToArray());
         }
     }
 }
